@@ -1,9 +1,11 @@
 using CampusFix.API.Data;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using CampusFix.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+
 
 
 
@@ -52,6 +54,17 @@ builder.Services.AddScoped<JwtService>();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<AppDbContext>();
+
+    var authService = scope.ServiceProvider
+        .GetRequiredService<AuthService>();
+
+    await AdminSeeder.SeedAdminAsync(context, authService);
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
