@@ -29,3 +29,5 @@ maintenance staff.
 ## Project Status
 
 Development in progress.
+
+Student frontend feature developed by Developer 2.
