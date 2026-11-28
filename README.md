@@ -30,4 +30,4 @@ maintenance staff.
 
 Development in progress.
 
-Student frontend feature developed by Developer 2.
+Maintenance staff feature developed by Developer 2
