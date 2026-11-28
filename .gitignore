@@ -1,0 +1,26 @@
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# .NET build files
+bin/
+obj/
+
+# Angular
+node_modules/
+dist/
+.angular/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# IDE temporary files
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
