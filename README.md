@@ -31,3 +31,5 @@ maintenance staff.
 Development in progress.
 
 Student frontend feature developed by Developer 2.
+
+Admin feature developed by Developer 1.
