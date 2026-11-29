@@ -15,6 +15,8 @@ namespace CampusFix.API.Data
 
         public DbSet<Issue> Issues { get; set; }
 
+        public DbSet<Feedback> Feedbacks { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -31,6 +33,22 @@ namespace CampusFix.API.Data
                 .WithMany()
                 .HasForeignKey(i => i.AssignedStaffId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Feedback>()
+               .HasOne<Issue>()
+               .WithMany()
+               .HasForeignKey(f => f.IssueId)
+               .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Feedback>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(f => f.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Feedback>()
+                .HasIndex(f => f.IssueId)
+                .IsUnique();
         }
     }
 }
