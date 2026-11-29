@@ -214,5 +214,101 @@ namespace CampusFix.API.Controllers
         }
 
 
+        // GET: api/Admin/issues
+        [HttpGet("issues")]
+        public async Task<IActionResult> GetAllIssues(
+            [FromQuery] IssueStatus? status,
+            [FromQuery] IssuePriority? priority)
+        {
+            var query = _context.Issues.AsNoTracking();
+
+            // Filter by issue status
+            if (status.HasValue)
+            {
+                query = query.Where(i => i.Status == status.Value);
+            }
+
+            // Filter by issue priority
+            if (priority.HasValue)
+            {
+                query = query.Where(i => i.Priority == priority.Value);
+            }
+
+            var issues = await query
+                .OrderByDescending(i => i.CreatedAt)
+                .Select(i => new
+                {
+                    i.IssueId,
+                    i.Title,
+                    i.Description,
+                    i.Category,
+                    i.Location,
+                    i.ImageUrl,
+                    Status = i.Status.ToString(),
+                    Priority = i.Priority.ToString(),
+                    i.StudentId,
+                    StudentName = _context.Users
+                        .Where(u => u.UserId == i.StudentId)
+                        .Select(u => u.FullName)
+                        .FirstOrDefault(),
+                    i.AssignedStaffId,
+                    AssignedStaffName = _context.Users
+                        .Where(u => u.UserId == i.AssignedStaffId)
+                        .Select(u => u.FullName)
+                        .FirstOrDefault(),
+                    i.CreatedAt,
+                    i.UpdatedAt,
+                    i.ResolvedAt
+                })
+                .ToListAsync();
+
+            return Ok(issues);
+        }
+
+
+        // GET: api/Admin/issues/{id}
+        [HttpGet("issues/{id}")]
+        public async Task<IActionResult> GetIssueById(int id)
+        {
+            var issue = await _context.Issues
+                .AsNoTracking()
+                .Where(i => i.IssueId == id)
+                .Select(i => new
+                {
+                    i.IssueId,
+                    i.Title,
+                    i.Description,
+                    i.Category,
+                    i.Location,
+                    i.ImageUrl,
+                    Status = i.Status.ToString(),
+                    Priority = i.Priority.ToString(),
+                    i.StudentId,
+                    StudentName = _context.Users
+                        .Where(u => u.UserId == i.StudentId)
+                        .Select(u => u.FullName)
+                        .FirstOrDefault(),
+                    i.AssignedStaffId,
+                    AssignedStaffName = _context.Users
+                        .Where(u => u.UserId == i.AssignedStaffId)
+                        .Select(u => u.FullName)
+                        .FirstOrDefault(),
+                    i.CreatedAt,
+                    i.UpdatedAt,
+                    i.ResolvedAt
+                })
+                .FirstOrDefaultAsync();
+
+            if (issue == null)
+            {
+                return NotFound(new
+                {
+                    message = "Issue not found."
+                });
+            }
+
+            return Ok(issue);
+        }
+
     }
 }
