@@ -310,5 +310,56 @@ namespace CampusFix.API.Controllers
             return Ok(issue);
         }
 
+
+        // PUT: api/Admin/issues/{id}/assign
+        [HttpPut("issues/{id}/assign")]
+        public async Task<IActionResult> AssignIssue(
+            int id,
+            AssignIssueDto dto)
+        {
+            // Find the issue
+            var issue = await _context.Issues
+                .FirstOrDefaultAsync(i => i.IssueId == id);
+
+            if (issue == null)
+            {
+                return NotFound(new
+                {
+                    message = "Issue not found."
+                });
+            }
+
+            // Find an active Maintenance Staff member
+            var staff = await _context.Users
+                .FirstOrDefaultAsync(u =>
+                    u.UserId == dto.StaffId &&
+                    u.Role == Role.MaintenanceStaff &&
+                    u.IsActive);
+
+            if (staff == null)
+            {
+                return BadRequest(new
+                {
+                    message = "Invalid or inactive maintenance staff account."
+                });
+            }
+
+            // Assign the issue
+            issue.AssignedStaffId = staff.UserId;
+            issue.Status = IssueStatus.Assigned;
+            issue.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Issue assigned successfully.",
+                issueId = issue.IssueId,
+                assignedStaffId = staff.UserId,
+                staffName = staff.FullName,
+                status = issue.Status.ToString()
+            });
+        }
+
     }
 }
