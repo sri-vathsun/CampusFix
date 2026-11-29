@@ -361,5 +361,36 @@ namespace CampusFix.API.Controllers
             });
         }
 
+
+        // PUT: api/Admin/issues/{id}/priority
+        [HttpPut("issues/{id}/priority")]
+        public async Task<IActionResult> UpdateIssuePriority(
+            int id,
+            UpdateIssuePriorityDto dto)
+        {
+            var issue = await _context.Issues
+                .FirstOrDefaultAsync(i => i.IssueId == id);
+
+            if (issue == null)
+            {
+                return NotFound(new
+                {
+                    message = "Issue not found."
+                });
+            }
+
+            issue.Priority = dto.Priority;
+            issue.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Issue priority updated successfully.",
+                issueId = issue.IssueId,
+                priority = issue.Priority.ToString()
+            });
+        }
+
     }
 }
