@@ -1,0 +1,103 @@
+<div class="auth-page">
+  <div class="auth-showcase">
+    <div class="showcase-inner">
+      <div class="showcase-brand">
+        <div class="brand-mark">C</div>
+        <span>CampusFix</span>
+      </div>
+
+      <h1>Smart Campus Maintenance, Simplified.</h1>
+      <p>
+        Report facility issues in seconds, track real-time repair progress, and
+        coordinate maintenance teams across your entire campus.
+      </p>
+
+      <div class="showcase-features">
+        <div class="feature-item">
+          <div class="feature-badge">01</div>
+          <div>
+            <strong>Instant Issue Reporting</strong>
+            <span>Students submit categorized requests with exact campus locations.</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-badge">02</div>
+          <div>
+            <strong>Live Work Progress</strong>
+            <span>Maintenance staff log step-by-step updates from assignment to resolution.</span>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-badge">03</div>
+          <div>
+            <strong>Admin Analytics &amp; Triage</strong>
+            <span>Prioritize urgent repairs, dispatch staff, and monitor resolution metrics.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-form-panel">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>Sign in to CampusFix</h2>
+        <p>Enter your campus credentials to access your workspace.</p>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="alert alert-error">{{ errorMessage() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            class="form-control"
+            formControlName="email"
+            placeholder="you@campus.edu"
+            autocomplete="email" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="form-error">Please enter a valid email address.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="password-wrapper">
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="form-control"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password" />
+            <button
+              type="button"
+              class="toggle-pw"
+              (click)="showPassword.set(!showPassword())">
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="form-error">Password is required.</span>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary auth-submit"
+          [disabled]="loading()">
+          {{ loading() ? 'Signing in...' : 'Sign in' }}
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        New student on campus?
+        <a routerLink="/register">Create a student account</a>
+      </div>
+    </div>
+  </div>
+</div>

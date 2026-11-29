@@ -1,0 +1,172 @@
+<div class="page-header">
+  <div class="page-title-group">
+    <h1>My Reported Issues</h1>
+    <p>Track repair progress and submit feedback once an issue is resolved.</p>
+  </div>
+  <a routerLink="/student/report-issue" class="btn btn-primary">+ Report an Issue</a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="filter-bar">
+      <select
+        class="filter-select"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)">
+        <option value="">All Statuses</option>
+        <option value="Pending">Pending</option>
+        <option value="Assigned">Assigned</option>
+        <option value="InProgress">In Progress</option>
+        <option value="Resolved">Resolved</option>
+      </select>
+    </div>
+    <span style="font-size: 13px; color: var(--text-secondary)">
+      {{ filteredIssues().length }} issues
+    </span>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      Loading your issues...
+    </div>
+  } @else if (filteredIssues().length === 0) {
+    <div class="empty-state">
+      <h3>No issues found</h3>
+      <p>You don't have any issues matching this filter.</p>
+      <a routerLink="/student/report-issue" class="btn btn-primary">Report an Issue</a>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Issue</th>
+            <th>Location</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Reported</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (issue of filteredIssues(); track issue.issueId) {
+            <tr>
+              <td style="color: var(--text-secondary)">#{{ issue.issueId }}</td>
+              <td>
+                <div style="font-weight: 600">{{ issue.title }}</div>
+                <div style="font-size: 12px; color: var(--text-secondary)">{{ issue.category }}</div>
+              </td>
+              <td>{{ issue.location }}</td>
+              <td><span [class]="priorityBadgeClass(issue.priority)">{{ issue.priority }}</span></td>
+              <td><span [class]="statusBadgeClass(issue.status)">{{ formatStatusLabel(issue.status) }}</span></td>
+              <td style="color: var(--text-secondary)">{{ issue.createdAt | date:'mediumDate' }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  (click)="openDetail(issue)">
+                  Track Progress
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (detailLoading() || selectedDetail()) {
+  <div class="modal-backdrop" (click)="closeDetail()">
+    <div class="modal-dialog" style="max-width: 580px" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Issue Progress &amp; Details</h3>
+        <button type="button" class="modal-close" (click)="closeDetail()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        @if (detailLoading()) {
+          <div class="loading-state">
+            <div class="spinner"></div>
+            Loading timeline...
+          </div>
+        } @else if (selectedDetail(); as detail) {
+          <div class="detail-head">
+            <h4>{{ detail.issue.title }}</h4>
+            <p>{{ detail.issue.description }}</p>
+            <div class="detail-meta">
+              <span><strong>Location:</strong> {{ detail.issue.location }}</span>
+              <span><strong>Category:</strong> {{ detail.issue.category }}</span>
+              <span><strong>Assigned Staff:</strong> {{ detail.issue.assignedStaffName || 'Not assigned yet' }}</span>
+            </div>
+          </div>
+
+          <h5 class="section-heading">Resolution Timeline</h5>
+          <div class="timeline">
+            @for (step of detail.progress; track step.status) {
+              <div class="timeline-step" [class.completed]="step.completed">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-title">
+                    <strong>{{ formatStatusLabel(step.status) }}</strong>
+                    @if (step.date) {
+                      <span>{{ step.date | date:'medium' }}</span>
+                    }
+                  </div>
+                  <p>{{ step.message }}</p>
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (detail.issue.status === 'Resolved') {
+            <div class="feedback-box">
+              @if (hasFeedback(detail.issue.issueId)) {
+                <div class="alert alert-success" style="margin-bottom: 0">
+                  Thank you! You have already submitted feedback for this issue.
+                </div>
+              } @else {
+                <h5 class="section-heading">Rate Maintenance Service</h5>
+                <div class="star-picker">
+                  @for (star of [1, 2, 3, 4, 5]; track star) {
+                    <button
+                      type="button"
+                      class="star-btn"
+                      [class.active]="star <= rating()"
+                      (click)="rating.set(star)">
+                      &#9733;
+                    </button>
+                  }
+                  <span class="star-label">{{ rating() }} / 5</span>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 12px">
+                  <textarea
+                    rows="3"
+                    class="form-control"
+                    placeholder="Share optional comments about the repair..."
+                    [ngModel]="comments()"
+                    (ngModelChange)="comments.set($event)"></textarea>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  [disabled]="submittingFeedback()"
+                  (click)="submitFeedback()">
+                  {{ submittingFeedback() ? 'Submitting...' : 'Submit Feedback' }}
+                </button>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeDetail()">Close</button>
+      </div>
+    </div>
+  </div>
+}

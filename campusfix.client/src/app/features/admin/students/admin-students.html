@@ -1,0 +1,62 @@
+<div class="page-header">
+  <div class="page-title-group">
+    <h1>Registered Students</h1>
+    <p>Directory of all student accounts registered on CampusFix.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <input
+      type="text"
+      class="form-control"
+      style="max-width: 280px"
+      placeholder="Search by name or email..."
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)" />
+    <span style="font-size: 13px; color: var(--text-secondary)">
+      {{ filteredStudents().length }} students
+    </span>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      Loading students...
+    </div>
+  } @else if (filteredStudents().length === 0) {
+    <div class="empty-state">
+      <h3>No students found</h3>
+      <p>No student accounts match your current search.</p>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Joined</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (student of filteredStudents(); track student.userId) {
+            <tr>
+              <td>#{{ student.userId }}</td>
+              <td style="font-weight: 600">{{ student.fullName }}</td>
+              <td>{{ student.email }}</td>
+              <td>
+                <span [class]="student.isActive ? 'badge badge-active' : 'badge badge-inactive'">
+                  {{ student.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td style="color: var(--text-secondary)">{{ student.createdAt | date:'mediumDate' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
