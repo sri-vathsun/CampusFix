@@ -1,0 +1,185 @@
+
+<div class="app-layout">
+
+  <!-- Mobile overlay -->
+  <div
+    class="mobile-overlay"
+    *ngIf="mobileMenuOpen"
+    (click)="closeMobileMenu()">
+  </div>
+
+  <!-- Sidebar -->
+  <aside
+    class="sidebar"
+    [class.collapsed]="sidebarCollapsed"
+    [class.mobile-open]="mobileMenuOpen">
+
+    <div class="brand-section">
+      <div class="brand-logo">C</div>
+
+      <div class="brand-text" *ngIf="!sidebarCollapsed">
+        <h2>CampusFix</h2>
+        <span>Campus Management</span>
+      </div>
+
+      <button
+        class="mobile-close"
+        (click)="closeMobileMenu()"
+        aria-label="Close navigation">
+        ×
+      </button>
+    </div>
+
+    <div class="role-preview" *ngIf="!sidebarCollapsed">
+      <label for="rolePreview">Preview dashboard as</label>
+
+      <select
+        id="rolePreview"
+        [value]="currentRole"
+        (change)="changePreviewRole($event)">
+        <option value="Admin">Administrator</option>
+        <option value="Student">Student</option>
+        <option value="MaintenanceStaff">Maintenance Staff</option>
+      </select>
+    </div>
+
+    <div class="navigation-heading" *ngIf="!sidebarCollapsed">
+      WORKSPACE
+    </div>
+
+    <nav class="navigation">
+      <a
+        *ngFor="let item of navigationItems"
+        class="nav-item"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMobileMenu()"
+        [title]="sidebarCollapsed ? item.label : ''">
+
+        <span class="nav-icon">{{ item.icon }}</span>
+
+        <span class="nav-label" *ngIf="!sidebarCollapsed">
+          {{ item.label }}
+        </span>
+
+        <span class="active-indicator"></span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom" *ngIf="!sidebarCollapsed">
+      <div class="help-card">
+        <div class="help-icon">?</div>
+        <h4>Need assistance?</h4>
+        <p>Contact your campus administrator for support.</p>
+      </div>
+    </div>
+
+    <button
+      class="collapse-button"
+      (click)="toggleSidebar()"
+      [attr.aria-label]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+
+      <span>{{ sidebarCollapsed ? '»' : '«' }}</span>
+
+      <span *ngIf="!sidebarCollapsed">Collapse sidebar</span>
+    </button>
+
+  </aside>
+
+  <!-- Main application -->
+  <div class="main-layout">
+
+    <!-- Header -->
+    <header class="topbar">
+
+      <div class="header-left">
+        <button
+          class="mobile-menu-button"
+          (click)="toggleMobileMenu()"
+          aria-label="Open navigation">
+          ☰
+        </button>
+
+        <div class="breadcrumb">
+          <span>CampusFix</span>
+          <span class="breadcrumb-divider">/</span>
+          <strong>{{ roleLabel }}</strong>
+        </div>
+      </div>
+
+      <div class="header-right">
+
+        <div class="search-box">
+          <span>⌕</span>
+          <input
+            type="text"
+            placeholder="Search..."
+            aria-label="Search">
+          <kbd>Ctrl K</kbd>
+        </div>
+
+        <div class="notification-wrapper">
+
+          <button
+            class="icon-button notification-button"
+            (click)="toggleNotifications()"
+            aria-label="Notifications">
+            ♧
+            <span class="notification-dot"></span>
+          </button>
+
+          <div class="notification-panel" *ngIf="notificationsOpen">
+            <div class="notification-header">
+              <strong>Notifications</strong>
+              <span>Recent activity</span>
+            </div>
+
+            <div class="notification-empty">
+              <span>♧</span>
+              <p>You're all caught up!</p>
+              <small>New notifications will appear here.</small>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="header-divider"></div>
+
+        <div class="profile-section">
+          <div class="profile-avatar">
+            {{ currentRole === 'MaintenanceStaff' ? 'M' : currentRole.charAt(0) }}
+          </div>
+
+          <div class="profile-details">
+            <strong>{{ roleLabel }}</strong>
+            <span>CampusFix user</span>
+          </div>
+
+          <span class="profile-arrow">⌄</span>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main class="content-area">
+
+      <section class="welcome-banner">
+        <div>
+          <span class="welcome-eyebrow">CAMPUSFIX WORKSPACE</span>
+          <h1>Welcome to CampusFix</h1>
+          <p>
+            Manage campus issues, track progress and keep your campus running smoothly.
+          </p>
+        </div>
+
+        <div class="welcome-decoration">C</div>
+      </section>
+
+      <router-outlet></router-outlet>
+
+    </main>
+
+  </div>
+</div>
