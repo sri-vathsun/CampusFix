@@ -191,5 +191,106 @@ namespace CampusFix.API.Controllers
             });
 
         }
+
+
+        // POST: api/Student/issues/{id}/feedback
+        [HttpPost("issues/{id}/feedback")]
+        public async Task<IActionResult> SubmitFeedback(
+            int id,
+            CreateFeedbackDto dto)
+        {
+            var studentIdValue = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(studentIdValue, out var studentId))
+            {
+                return Unauthorized();
+            }
+
+            var issue = await _context.Issues
+                .FirstOrDefaultAsync(i =>
+                    i.IssueId == id &&
+                    i.StudentId == studentId);
+
+            if (issue == null)
+            {
+                return NotFound(new
+                {
+                    message = "Issue not found."
+                });
+            }
+
+            if (issue.Status != IssueStatus.Resolved)
+            {
+                return BadRequest(new
+                {
+                    message = "Feedback can only be submitted for resolved issues."
+                });
+            }
+
+            var feedbackExists = await _context.Feedbacks
+                .AnyAsync(f => f.IssueId == id);
+
+            if (feedbackExists)
+            {
+                return BadRequest(new
+                {
+                    message = "Feedback has already been submitted for this issue."
+                });
+            }
+
+            var feedback = new Feedback
+            {
+                IssueId = id,
+                StudentId = studentId,
+                Rating = dto.Rating,
+                Comments = dto.Comments,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.Feedbacks.Add(feedback);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Feedback submitted successfully.",
+                feedbackId = feedback.FeedbackId,
+                issueId = feedback.IssueId,
+                rating = feedback.Rating,
+                comments = feedback.Comments
+            });
+        }
+
+
+        // GET: api/Student/feedback
+        [HttpGet("feedback")]
+        public async Task<IActionResult> GetMyFeedback()
+        {
+            var studentIdValue = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(studentIdValue, out var studentId))
+            {
+                return Unauthorized();
+            }
+
+            var feedback = await _context.Feedbacks
+                .AsNoTracking()
+                .Where(f => f.StudentId == studentId)
+                .OrderByDescending(f => f.CreatedAt)
+                .Select(f => new
+                {
+                    f.FeedbackId,
+                    f.IssueId,
+                    f.Rating,
+                    f.Comments,
+                    f.CreatedAt
+                })
+                .ToListAsync();
+
+            return Ok(feedback);
+        }
+
+
     }
 }
