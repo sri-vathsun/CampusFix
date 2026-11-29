@@ -1,0 +1,175 @@
+<div class="page-header">
+  <div class="page-title-group">
+    <h1>Assigned Issues</h1>
+    <p>Accept assigned repairs, log work progress notes, and mark completed issues resolved.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="filter-bar">
+      <select
+        class="filter-select"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)">
+        <option value="">All Statuses</option>
+        <option value="Assigned">Assigned</option>
+        <option value="InProgress">In Progress</option>
+        <option value="Resolved">Resolved</option>
+      </select>
+    </div>
+    <span style="font-size: 13px; color: var(--text-secondary)">
+      {{ filteredIssues().length }} issues
+    </span>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      Loading assigned issues...
+    </div>
+  } @else if (filteredIssues().length === 0) {
+    <div class="empty-state">
+      <h3>No assigned issues</h3>
+      <p>Issues assigned to you by the campus administrator will appear here.</p>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Issue</th>
+            <th>Location</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Assigned</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (issue of filteredIssues(); track issue.issueId) {
+            <tr>
+              <td style="color: var(--text-secondary)">#{{ issue.issueId }}</td>
+              <td>
+                <div style="font-weight: 600">{{ issue.title }}</div>
+                <div style="font-size: 12px; color: var(--text-secondary)">{{ issue.category }}</div>
+              </td>
+              <td>{{ issue.location }}</td>
+              <td><span [class]="priorityBadgeClass(issue.priority)">{{ issue.priority }}</span></td>
+              <td><span [class]="statusBadgeClass(issue.status)">{{ formatStatusLabel(issue.status) }}</span></td>
+              <td style="color: var(--text-secondary)">{{ issue.createdAt | date:'mediumDate' }}</td>
+              <td>
+                <div class="row-actions">
+                  @if (issue.status === 'Assigned') {
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      [disabled]="actionBusy()"
+                      (click)="startWork(issue)">
+                      Start Work
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    (click)="openWorkspace(issue)">
+                    {{ issue.status === 'InProgress' ? 'Updates / Resolve' : 'View Details' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (selectedIssue(); as issue) {
+  <div class="modal-backdrop" (click)="closeWorkspace()">
+    <div class="modal-dialog" style="max-width: 600px" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Issue #{{ issue.issueId }} &mdash; Work Log</h3>
+        <button type="button" class="modal-close" (click)="closeWorkspace()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="work-head">
+          <div class="work-title-row">
+            <h4>{{ issue.title }}</h4>
+            <span [class]="statusBadgeClass(issue.status)">{{ formatStatusLabel(issue.status) }}</span>
+          </div>
+          <p class="work-desc">{{ issue.description }}</p>
+          <div class="work-meta">
+            <span><strong>Category:</strong> {{ issue.category }}</span>
+            <span><strong>Location:</strong> {{ issue.location }}</span>
+            <span><strong>Priority:</strong> {{ issue.priority }}</span>
+          </div>
+        </div>
+
+        @if (issue.status === 'InProgress') {
+          <div class="note-composer">
+            <label class="form-label" for="workNote">Add Progress Update</label>
+            <textarea
+              id="workNote"
+              rows="3"
+              class="form-control"
+              placeholder="Describe parts replaced, diagnostics, or next steps..."
+              [ngModel]="newNote()"
+              (ngModelChange)="newNote.set($event)"></textarea>
+            <div class="composer-actions">
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                [disabled]="actionBusy() || !newNote().trim()"
+                (click)="postWorkUpdate()">
+                Post Update
+              </button>
+            </div>
+          </div>
+        }
+
+        <div class="updates-section">
+          <h5>Work Update History</h5>
+          @if (updatesLoading()) {
+            <div class="loading-state" style="padding: 20px">Loading updates...</div>
+          } @else if (updates().length === 0) {
+            <p class="empty-notes">No work updates logged yet.</p>
+          } @else {
+            <div class="updates-list">
+              @for (item of updates(); track item.workUpdateId) {
+                <div class="update-card">
+                  <p>{{ item.notes }}</p>
+                  <span>{{ item.createdAt | date:'medium' }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        @if (issue.status === 'Assigned') {
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="actionBusy()"
+            (click)="startWork(issue)">
+            Start Work
+          </button>
+        }
+        @if (issue.status === 'InProgress') {
+          <button
+            type="button"
+            class="btn btn-success"
+            [disabled]="actionBusy()"
+            (click)="resolveSelectedIssue()">
+            Mark as Resolved
+          </button>
+        }
+        <button type="button" class="btn btn-secondary" (click)="closeWorkspace()">Close</button>
+      </div>
+    </div>
+  </div>
+}

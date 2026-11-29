@@ -1,0 +1,78 @@
+<div class="page-header">
+  <div class="page-title-group">
+    <h1>Report a Campus Issue</h1>
+    <p>Provide clear details and location so maintenance staff can resolve it quickly.</p>
+  </div>
+  <a routerLink="/student/issues" class="btn btn-secondary">Back to My Issues</a>
+</div>
+
+<div class="card" style="max-width: 720px">
+  <div class="card-body">
+    @if (error()) {
+      <div class="alert alert-error">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="title">Issue Title</label>
+        <input
+          id="title"
+          type="text"
+          class="form-control"
+          formControlName="title"
+          placeholder="e.g., Broken ceiling fan in Lecture Hall 204" />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <span class="form-error">Title is required (max 150 characters).</span>
+        }
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+        <div class="form-group">
+          <label class="form-label" for="category">Category</label>
+          <select id="category" class="form-control" formControlName="category">
+            <option value="">Select category...</option>
+            @for (cat of categories; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+          @if (form.controls.category.touched && form.controls.category.invalid) {
+            <span class="form-error">Please choose a category.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="location">Location</label>
+          <input
+            id="location"
+            type="text"
+            class="form-control"
+            formControlName="location"
+            placeholder="e.g., Science Block, Room 204" />
+          @if (form.controls.location.touched && form.controls.location.invalid) {
+            <span class="form-error">Location is required (max 200 characters).</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="description">Description</label>
+        <textarea
+          id="description"
+          rows="5"
+          class="form-control"
+          formControlName="description"
+          placeholder="Describe the problem, safety concerns, or any helpful access notes..."></textarea>
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+          <span class="form-error">Description is required.</span>
+        }
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px">
+        <a routerLink="/student/issues" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Submitting...' : 'Submit Issue' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
