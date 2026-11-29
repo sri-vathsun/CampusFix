@@ -392,5 +392,51 @@ namespace CampusFix.API.Controllers
             });
         }
 
+
+        [HttpGet("dashboard/analytics")]
+        public async Task<IActionResult> GetDashboardAnalytics()
+        {
+            var totalIssues = await _context.Issues.CountAsync();
+
+            var pendingIssues = await _context.Issues
+                .CountAsync(i => i.Status == IssueStatus.Pending);
+
+            var assignedIssues = await _context.Issues
+                .CountAsync(i => i.Status == IssueStatus.Assigned);
+
+            var inProgressIssues = await _context.Issues
+                .CountAsync(i => i.Status == IssueStatus.InProgress);
+
+            var resolvedIssues = await _context.Issues
+                .CountAsync(i => i.Status == IssueStatus.Resolved);
+
+            var prioritySummary = await _context.Issues
+                .GroupBy(i => i.Priority)
+                .Select(group => new
+                {
+                    Priority = group.Key.ToString(),
+                    Count = group.Count()
+                })
+                .ToListAsync();
+
+            var totalStudents = await _context.Users
+                .CountAsync(u => u.Role == Role.Student);
+
+            var totalStaff = await _context.Users
+                .CountAsync(u => u.Role == Role.MaintenanceStaff);
+
+            return Ok(new
+            {
+                totalIssues,
+                pendingIssues,
+                assignedIssues,
+                inProgressIssues,
+                resolvedIssues,
+                totalStudents,
+                totalStaff,
+                prioritySummary
+            });
+        }
+
     }
 }
