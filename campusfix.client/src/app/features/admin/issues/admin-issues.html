@@ -1,0 +1,175 @@
+<div class="page-header">
+  <div class="page-title-group">
+    <h1>All Campus Issues</h1>
+    <p>Filter reported issues, set priority levels, and dispatch maintenance staff.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="filter-bar">
+      <input
+        type="text"
+        class="form-control search-input"
+        placeholder="Search title, location, student..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)" />
+
+      <select
+        class="filter-select"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event); onFilterChange()">
+        <option value="">All Statuses</option>
+        <option [value]="1">Pending</option>
+        <option [value]="2">Assigned</option>
+        <option [value]="3">In Progress</option>
+        <option [value]="4">Resolved</option>
+      </select>
+
+      <select
+        class="filter-select"
+        [ngModel]="priorityFilter()"
+        (ngModelChange)="priorityFilter.set($event); onFilterChange()">
+        <option value="">All Priorities</option>
+        <option [value]="1">Low</option>
+        <option [value]="2">Medium</option>
+        <option [value]="3">High</option>
+        <option [value]="4">Critical</option>
+      </select>
+    </div>
+
+    <span class="result-count">{{ filteredIssues().length }} issues</span>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      Loading issues...
+    </div>
+  } @else if (filteredIssues().length === 0) {
+    <div class="empty-state">
+      <h3>No matching issues</h3>
+      <p>Try adjusting your status, priority, or search filters.</p>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Issue</th>
+            <th>Location</th>
+            <th>Reporter</th>
+            <th>Assigned To</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (issue of filteredIssues(); track issue.issueId) {
+            <tr>
+              <td class="cell-muted">#{{ issue.issueId }}</td>
+              <td>
+                <div class="cell-primary">{{ issue.title }}</div>
+                <div class="cell-sub">{{ issue.category }}</div>
+              </td>
+              <td>{{ issue.location }}</td>
+              <td>{{ issue.studentName || '—' }}</td>
+              <td>{{ issue.assignedStaffName || 'Unassigned' }}</td>
+              <td><span [class]="priorityBadgeClass(issue.priority)">{{ issue.priority }}</span></td>
+              <td><span [class]="statusBadgeClass(issue.status)">{{ formatStatusLabel(issue.status) }}</span></td>
+              <td class="cell-muted">{{ issue.createdAt | date:'mediumDate' }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  (click)="openManageModal(issue)">
+                  Triage
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (selectedIssue(); as issue) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-dialog" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Issue #{{ issue.issueId }} &mdash; Triage &amp; Dispatch</h3>
+        <button type="button" class="modal-close" (click)="closeModal()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="issue-summary">
+          <h4>{{ issue.title }}</h4>
+          <p class="issue-desc">{{ issue.description }}</p>
+          <div class="meta-pills">
+            <span class="meta-chip">Category: {{ issue.category }}</span>
+            <span class="meta-chip">Location: {{ issue.location }}</span>
+            <span [class]="statusBadgeClass(issue.status)">{{ formatStatusLabel(issue.status) }}</span>
+          </div>
+        </div>
+
+        <div class="triage-section">
+          <label class="form-label" for="prioritySelect">Priority Level</label>
+          <div class="inline-action">
+            <select
+              id="prioritySelect"
+              class="form-control"
+              [ngModel]="editPriority()"
+              (ngModelChange)="editPriority.set($event)">
+              <option [ngValue]="1">Low</option>
+              <option [ngValue]="2">Medium</option>
+              <option [ngValue]="3">High</option>
+              <option [ngValue]="4">Critical</option>
+            </select>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="saving()"
+              (click)="savePriority()">
+              Update Priority
+            </button>
+          </div>
+        </div>
+
+        <div class="triage-section">
+          <label class="form-label" for="staffSelect">Assign Maintenance Staff</label>
+          @if (activeStaff().length === 0) {
+            <p class="form-error">No active maintenance staff accounts available.</p>
+          } @else {
+            <div class="inline-action">
+              <select
+                id="staffSelect"
+                class="form-control"
+                [ngModel]="assignStaffId()"
+                (ngModelChange)="assignStaffId.set($event)">
+                <option value="">Select staff member...</option>
+                @for (staff of activeStaff(); track staff.userId) {
+                  <option [ngValue]="staff.userId">{{ staff.fullName }} ({{ staff.email }})</option>
+                }
+              </select>
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="saving() || !assignStaffId()"
+                (click)="assignStaff()">
+                Assign
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+}

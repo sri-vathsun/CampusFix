@@ -1,0 +1,104 @@
+<div class="page-header">
+  <div class="page-title-group">
+    <h1>Welcome, {{ auth.user()?.fullName }}</h1>
+    <p>Report campus maintenance issues and track their resolution status.</p>
+  </div>
+  <a routerLink="/student/report-issue" class="btn btn-primary">+ Report an Issue</a>
+</div>
+
+@if (loading()) {
+  <div class="card loading-state">
+    <div class="spinner"></div>
+    Loading your dashboard...
+  </div>
+} @else {
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Total Reported</span>
+        <span class="kpi-icon blue">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value">{{ totalCount() }}</div>
+      <span class="kpi-sub">All-time submissions</span>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Pending Review</span>
+        <span class="kpi-icon amber">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value">{{ pendingCount() }}</div>
+      <span class="kpi-sub">Waiting for assignment</span>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">In Progress</span>
+        <span class="kpi-icon sky">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value">{{ activeCount() }}</div>
+      <span class="kpi-sub">Assigned or being repaired</span>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Resolved</span>
+        <span class="kpi-icon emerald">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value">{{ resolvedCount() }}</div>
+      <span class="kpi-sub">Ready for your feedback</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Your Recent Issues</h2>
+      <a routerLink="/student/issues" style="font-size: 13px; font-weight: 600; color: var(--primary)">
+        View all issues &rarr;
+      </a>
+    </div>
+
+    @if (recentIssues().length === 0) {
+      <div class="empty-state">
+        <h3>No issues reported yet</h3>
+        <p>Spot a broken light, leaking pipe, or Wi-Fi outage? Let the maintenance team know.</p>
+        <a routerLink="/student/report-issue" class="btn btn-primary">Report Your First Issue</a>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Reported</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (issue of recentIssues(); track issue.issueId) {
+              <tr>
+                <td style="font-weight: 600">{{ issue.title }}</td>
+                <td>{{ issue.category }}</td>
+                <td>{{ issue.location }}</td>
+                <td><span [class]="priorityBadgeClass(issue.priority)">{{ issue.priority }}</span></td>
+                <td><span [class]="statusBadgeClass(issue.status)">{{ formatStatusLabel(issue.status) }}</span></td>
+                <td style="color: var(--text-secondary)">{{ issue.createdAt | date:'mediumDate' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}

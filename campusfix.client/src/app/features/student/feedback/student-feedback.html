@@ -1,0 +1,54 @@
+<div class="page-header">
+  <div class="page-title-group">
+    <h1>My Feedback</h1>
+    <p>Ratings and comments you have submitted for resolved campus issues.</p>
+  </div>
+  <a routerLink="/student/issues" class="btn btn-secondary">View My Issues</a>
+</div>
+
+<div class="card">
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      Loading feedback...
+    </div>
+  } @else if (feedbackList().length === 0) {
+    <div class="empty-state">
+      <h3>No feedback submitted yet</h3>
+      <p>Once an issue is resolved, open it in My Issues to rate the repair.</p>
+      <a routerLink="/student/issues" class="btn btn-primary">Go to My Issues</a>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Issue ID</th>
+            <th>Rating</th>
+            <th>Comments</th>
+            <th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of feedbackList(); track item.feedbackId) {
+            <tr>
+              <td style="font-weight: 600">#{{ item.issueId }}</td>
+              <td>
+                <span style="color: #f59e0b; font-size: 16px; letter-spacing: 1px">
+                  @for (s of [1, 2, 3, 4, 5]; track s) {
+                    <span>{{ s <= item.rating ? '&#9733;' : '&#9734;' }}</span>
+                  }
+                </span>
+                <span style="font-size: 12px; color: var(--text-secondary); margin-left: 6px">
+                  ({{ item.rating }}/5)
+                </span>
+              </td>
+              <td>{{ item.comments || 'No comments provided.' }}</td>
+              <td style="color: var(--text-secondary)">{{ item.createdAt | date:'mediumDate' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
