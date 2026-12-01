@@ -1,39 +1,98 @@
-
 # CampusFix
 
-Smart Campus Issue Management System.
+CampusFix is a campus maintenance issue management system. Students can report
+and follow maintenance issues, administrators can manage users and assign
+work, and maintenance staff can update the progress of assigned issues.
 
-## Project Description
+## Features
 
-CampusFix is a web-based application that helps
-students report campus maintenance issues and
-allows administrators to assign tasks to
-maintenance staff.
+- **Students:** register and sign in, report issues, track issue status, and
+  submit feedback.
+- **Administrators:** manage students and maintenance staff, review and
+  prioritize issues, assign issues to staff, and view the dashboard.
+- **Maintenance staff:** view assigned issues and post work progress and
+  resolution updates.
 
-## Technologies Used
+## Technology
 
-- ASP.NET Core Web API (.NET 10)
-- Angular
-- C#
-- TypeScript
+- ASP.NET Core Web API on .NET 10
+- Angular 22 and TypeScript
+- SQL Server with Entity Framework Core
+- JWT authentication
+
+## Repository layout
+
+```text
+CampusFix.API/
+  CampusFix.API.slnx
+  CampusFix.API/       ASP.NET Core API
+campusfix.client/      Angular client
+```
+
+## Prerequisites
+
+- .NET 10 SDK
+- Node.js and npm
 - SQL Server
-- Entity Framework Core
-- JWT Authentication
+- Entity Framework Core CLI (`dotnet-ef`) for applying migrations
 
-## User Roles
+## Setup
 
-1. Student
-2. Admin
-3. Maintenance Staff
+### Configure the API
 
-## Project Status
+The API's default connection string is in
+`CampusFix.API/CampusFix.API/appsettings.json`. Update it to point to your SQL
+Server instance, or override it with .NET user secrets.
 
-Development in progress.
+The API also requires JWT configuration. Set a private signing key and the
+issuer and audience values using user secrets; do not commit real keys:
 
+```powershell
+$api = ".\CampusFix.API\CampusFix.API\CampusFix.API.csproj"
+dotnet user-secrets set "Jwt:Key" "<a-long-random-secret>" --project $api
+dotnet user-secrets set "Jwt:Issuer" "<your-issuer>" --project $api
+dotnet user-secrets set "Jwt:Audience" "<your-audience>" --project $api
+```
 
-Student frontend feature developed by Developer 2.
+Restore dependencies and apply the database migrations from the repository
+root:
 
-Admin feature developed by Developer 1.
+```powershell
+dotnet restore .\CampusFix.API\CampusFix.API.slnx
+dotnet ef database update --project .\CampusFix.API\CampusFix.API\CampusFix.API.csproj --startup-project .\CampusFix.API\CampusFix.API\CampusFix.API.csproj
+```
 
-Maintenance staff feature developed by Developer 2
+Run the API with its HTTPS development profile:
 
+```powershell
+dotnet run --project .\CampusFix.API\CampusFix.API\CampusFix.API.csproj --launch-profile https
+```
+
+The API listens at `https://localhost:7117` and `http://localhost:5092`. The
+Angular development proxy forwards `/api` requests to the HTTPS API.
+
+### Configure and run the client
+
+In a second terminal, install the client dependencies and start Angular:
+
+```powershell
+cd .\campusfix.client
+npm ci
+npm start
+```
+
+Open `http://localhost:4200`.
+
+## Tests
+
+Run the Angular unit tests from `campusfix.client`:
+
+```powershell
+npm test
+```
+
+Build the client for production with:
+
+```powershell
+npm run build
+```
