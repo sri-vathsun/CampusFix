@@ -13,8 +13,6 @@ import {
 export class StudentService {
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = 'https://localhost:7117/api/Admin';
-
   getMyIssues(): Observable<IssueItem[]> {
     return this.http.get<IssueItem[]>('/api/Student/issues');
   }

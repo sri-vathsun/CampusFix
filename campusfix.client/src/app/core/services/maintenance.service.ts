@@ -7,8 +7,6 @@ import { IssueItem, WorkUpdateItem } from '../models/campusfix.models';
 export class MaintenanceService {
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = 'https://localhost:7117/api/Admin';
-
   getAssignedIssues(): Observable<IssueItem[]> {
     return this.http.get<IssueItem[]>('/api/MaintenanceStaff/issues');
   }

@@ -17,6 +17,8 @@ namespace CampusFix.API.Data
 
         public DbSet<Feedback> Feedbacks { get; set; }
 
+        public DbSet<WorkUpdate> WorkUpdates { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
