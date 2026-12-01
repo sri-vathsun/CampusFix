@@ -1,0 +1,14 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/campusfix.client/browser",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://campusfix-api.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

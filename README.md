@@ -96,3 +96,28 @@ Build the client for production with:
 ```powershell
 npm run build
 ```
+
+## Deployment
+
+### Vercel frontend
+
+Import the GitHub repository into Vercel and set the project root to
+`campusfix.client`. The build command and output directory are configured in
+`campusfix.client/vercel.json`. Its rewrite sends `/api` requests to the Render
+API service. If the Render service receives a different hostname, update that
+rewrite to match it and redeploy the frontend.
+
+### Render API
+
+Create a Render Blueprint from the repository using the root `render.yaml`.
+It builds the API using the root `Dockerfile`. Add the production SQL Server
+connection string, JWT key, issuer, audience, initial admin email and password,
+and Vercel origin when prompted; keep these values in Render's environment
+settings and out of source control. The SQL Server must be hosted separately
+and allow connections from the deployed Render service. Outside Development,
+the API refuses to seed an administrator unless the initial admin credentials
+are configured.
+
+Apply the EF Core migrations to that production database before serving
+traffic. The Render service is named `campusfix-api`; the Vercel rewrite
+expects its default `campusfix-api.onrender.com` hostname.

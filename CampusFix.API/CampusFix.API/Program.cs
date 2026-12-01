@@ -16,6 +16,26 @@ var jwtKey = builder.Configuration["Jwt:Key"]
 
 var jwtIssuer = builder.Configuration["Jwt:Issuer"];
 var jwtAudience = builder.Configuration["Jwt:Audience"];
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>();
+
+if (allowedOrigins is null || allowedOrigins.Length == 0)
+{
+    if (builder.Environment.IsDevelopment())
+    {
+        allowedOrigins =
+        [
+            "https://localhost:7117",
+            "http://localhost:5092"
+        ];
+    }
+    else
+    {
+        throw new InvalidOperationException(
+            "At least one Cors:AllowedOrigins value must be configured.");
+    }
+}
 
 builder.Services.AddAuthentication(options =>
 {
@@ -54,9 +74,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("FrontendPolicy", policy =>
     {
         policy
-            .WithOrigins(
-                "https://localhost:7117",
-                "http://localhost:5092")
+            .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -77,16 +95,19 @@ using (var scope = app.Services.CreateScope())
     var authService = scope.ServiceProvider
         .GetRequiredService<AuthService>();
 
-    await AdminSeeder.SeedAdminAsync(context, authService);
+    await AdminSeeder.SeedAdminAsync(
+        context,
+        authService,
+        builder.Configuration,
+        builder.Environment);
 }
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseHttpsRedirection();
 }
-
-app.UseHttpsRedirection();
 
 app.UseCors("FrontendPolicy");
 
