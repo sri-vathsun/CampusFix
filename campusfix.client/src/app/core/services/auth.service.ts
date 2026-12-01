@@ -21,7 +21,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
-  private readonly apiUrl = 'https://localhost:7117/api/Auth';
+  private readonly apiUrl = '/api/Auth';
 
   private readonly _token = signal<string | null>(
     localStorage.getItem(TOKEN_KEY)

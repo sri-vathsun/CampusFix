@@ -16,7 +16,7 @@ import {
 export class AdminService {
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = 'https://localhost:7117/api/Admin';
+  private readonly apiUrl = '/api/Admin';
 
   getAnalytics(): Observable<AdminAnalytics> {
     return this.http.get<AdminAnalytics>(
