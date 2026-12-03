@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../api.config';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -6,9 +7,10 @@ import { IssueItem, WorkUpdateItem } from '../models/campusfix.models';
 @Injectable({ providedIn: 'root' })
 export class MaintenanceService {
   private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${API_BASE_URL}/MaintenanceStaff`;
 
   getAssignedIssues(): Observable<IssueItem[]> {
-    return this.http.get<IssueItem[]>('/api/MaintenanceStaff/issues');
+    return this.http.get<IssueItem[]>(`${this.apiUrl}/issues`);
   }
 
   startIssue(issueId: number): Observable<{
@@ -22,11 +24,11 @@ export class MaintenanceService {
       issueId: number;
       status: string;
       updatedAt: string;
-    }>(`/api/MaintenanceStaff/issues/${issueId}/start`, {});
+    }>(`${this.apiUrl}/issues/${issueId}/start`, {});
   }
 
   getWorkUpdates(issueId: number): Observable<WorkUpdateItem[]> {
-    return this.http.get<WorkUpdateItem[]>(`/api/MaintenanceStaff/issues/${issueId}/updates`);
+    return this.http.get<WorkUpdateItem[]>(`${this.apiUrl}/issues/${issueId}/updates`);
   }
 
   addWorkUpdate(issueId: number, notes: string): Observable<{
@@ -42,7 +44,7 @@ export class MaintenanceService {
       issueId: number;
       notes: string;
       createdAt: string;
-    }>(`/api/MaintenanceStaff/issues/${issueId}/updates`, { notes });
+    }>(`${this.apiUrl}/issues/${issueId}/updates`, { notes });
   }
 
   resolveIssue(issueId: number): Observable<{
@@ -56,6 +58,6 @@ export class MaintenanceService {
       issueId: number;
       status: string;
       resolvedAt: string;
-    }>(`/api/MaintenanceStaff/issues/${issueId}/resolve`, {});
+    }>(`${this.apiUrl}/issues/${issueId}/resolve`, {});
   }
 }

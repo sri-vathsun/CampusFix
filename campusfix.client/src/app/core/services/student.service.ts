@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../api.config';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -12,13 +13,14 @@ import {
 @Injectable({ providedIn: 'root' })
 export class StudentService {
   private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${API_BASE_URL}/Student`;
 
   getMyIssues(): Observable<IssueItem[]> {
-    return this.http.get<IssueItem[]>('/api/Student/issues');
+    return this.http.get<IssueItem[]>(`${this.apiUrl}/issues`);
   }
 
   getIssueDetail(id: number): Observable<StudentIssueDetailResponse> {
-    return this.http.get<StudentIssueDetailResponse>(`/api/Student/issues/${id}`);
+    return this.http.get<StudentIssueDetailResponse>(`${this.apiUrl}/issues/${id}`);
   }
 
   reportIssue(payload: CreateIssueRequest): Observable<{
@@ -34,7 +36,7 @@ export class StudentService {
       title: string;
       status: string;
       priority: string;
-    }>('/api/Student/issues', payload);
+    }>(`${this.apiUrl}/issues`, payload);
   }
 
   submitFeedback(issueId: number, payload: CreateFeedbackRequest): Observable<{
@@ -50,10 +52,10 @@ export class StudentService {
       issueId: number;
       rating: number;
       comments?: string;
-    }>(`/api/Student/issues/${issueId}/feedback`, payload);
+    }>(`${this.apiUrl}/issues/${issueId}/feedback`, payload);
   }
 
   getMyFeedback(): Observable<FeedbackItem[]> {
-    return this.http.get<FeedbackItem[]>('/api/Student/feedback');
+    return this.http.get<FeedbackItem[]>(`${this.apiUrl}/feedback`);
   }
 }

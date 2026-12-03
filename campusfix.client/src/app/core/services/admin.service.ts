@@ -1,4 +1,5 @@
 
+import { API_BASE_URL } from '../../api.config';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -16,7 +17,7 @@ import {
 export class AdminService {
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = '/api/Admin';
+  private readonly apiUrl = `${API_BASE_URL}/Admin`;
 
   getAnalytics(): Observable<AdminAnalytics> {
     return this.http.get<AdminAnalytics>(
